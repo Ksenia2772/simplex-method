@@ -162,18 +162,6 @@ strong {
   top: -6px;
   font-size: 0.8rem;
 }
-.brand-divider {
-  height: 23px;
-  width: 1px;
-  background: var(--border);
-  margin: 0 4px;
-}
-.brand-caption {
-  font-size: 0.8rem;
-  letter-spacing: 0;
-  font-weight: 400;
-  color: var(--muted);
-}
 nav {
   display: flex;
   align-self: stretch;
@@ -188,11 +176,6 @@ nav button {
 nav button.active {
   color: var(--green);
   border-bottom-color: var(--green);
-}
-.header-note {
-  font-size: 0.8rem;
-  color: #76857d;
-  margin-left: auto;
 }
 .page-container {
   max-width: 1248px;
@@ -227,25 +210,6 @@ h1 span {
   margin-top: 20px;
   font-size: 1rem;
   line-height: 1.75;
-}
-.intro-note {
-  display: flex;
-  align-items: center;
-  gap: 27px;
-  margin-right: 16px;
-}
-.math-mark {
-  font-family: Georgia, serif;
-  color: #b6c7bc;
-  font-size: 2.4rem;
-  letter-spacing: -0.05em;
-}
-.intro-note p {
-  padding-left: 25px;
-  border-left: 1px solid #d8e1da;
-  color: #718277;
-  font-size: 0.82rem;
-  line-height: 1.9;
 }
 .workspace {
   display: grid;
@@ -510,74 +474,6 @@ h1 span {
 .sidebar {
   display: grid;
   gap: 22px;
-}
-.guide-card {
-  padding: 25px;
-  background: #eaf1ec;
-  border: 1px solid #dbe6de;
-  border-radius: 14px;
-}
-.small-icon {
-  display: inline-flex;
-  width: 32px;
-  height: 32px;
-  border: 1px solid #bdcfc1;
-  border-radius: 8px;
-  font-size: 1.4rem;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 17px;
-}
-.guide-card h2 {
-  font-size: 1.45rem;
-  line-height: 1.35;
-}
-.guide-card > p {
-  font-size: 0.85rem;
-  color: #6b7d70;
-  margin-top: 12px;
-}
-.process-list {
-  list-style: none;
-  margin: 25px 0 23px;
-  padding: 0;
-  display: grid;
-  gap: 20px;
-}
-.process-list li {
-  display: flex;
-  gap: 13px;
-}
-.process-list li > span {
-  color: #8a9e8f;
-  font-size: 0.73rem;
-  padding-top: 3px;
-  font-variant-numeric: tabular-nums;
-}
-.process-list strong {
-  font-size: 0.88rem;
-}
-.process-list p {
-  font-size: 0.8rem;
-  color: #6b7d70;
-  line-height: 1.55;
-  margin-top: 4px;
-}
-.auto-basis {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding-top: 18px;
-  border-top: 1px solid #cddbd1;
-}
-.auto-basis > span {
-  font-size: 1.4rem;
-  color: #61886c;
-}
-.auto-basis p {
-  font-size: 0.78rem;
-  color: #5c7463;
-  line-height: 1.6;
 }
 .examples-card {
   border: 1px solid var(--border);
@@ -975,21 +871,6 @@ h1 span {
 .source-note p {
   margin: 7px 0 0;
 }
-.site-footer {
-  max-width: 1248px;
-  margin: auto;
-  padding: 24px 0 30px;
-  border-top: 1px solid var(--border);
-  display: flex;
-  justify-content: space-between;
-  gap: 20px;
-  font-size: 0.75rem;
-  color: #7f9185;
-}
-.footer-dot {
-  margin: 0 10px;
-  color: #b0beb4;
-}
 .sr-only {
   position: absolute;
   width: 1px;
@@ -1010,8 +891,7 @@ h1 span {
   }
 }
 @media (max-width: 1340px) {
-  .page-container,
-  .site-footer {
+  .page-container {
     margin-left: 40px;
     margin-right: 40px;
   }
@@ -1026,9 +906,6 @@ h1 span {
   .dimensions {
     gap: 28px;
   }
-  .header-note {
-    display: none;
-  }
 }
 @media (max-width: 1050px) {
   .workspace {
@@ -1039,18 +916,8 @@ h1 span {
     flex-direction: column;
     gap: 16px;
   }
-  .intro-note {
-    display: none;
-  }
-  .guide-card {
-    padding: 22px;
-  }
   .header-inner {
     gap: 30px;
-  }
-  .brand-caption,
-  .brand-divider {
-    display: none;
   }
   .form-footer {
     align-items: flex-start;
@@ -1069,8 +936,7 @@ h1 span {
   }
 }
 @media (max-width: 760px) {
-  .page-container,
-  .site-footer {
+  .page-container {
     margin-left: 20px;
     margin-right: 20px;
   }
@@ -1107,9 +973,6 @@ h1 span {
   .sidebar {
     grid-template-columns: minmax(0, 1fr);
   }
-  .guide-card {
-    display: none;
-  }
   .examples-card {
     padding: 20px;
   }
@@ -1145,10 +1008,6 @@ h1 span {
   }
   .form-footer .primary-button {
     width: auto;
-  }
-  .site-footer {
-    flex-direction: column;
-    gap: 10px;
   }
   .result-heading {
     align-items: flex-start;
@@ -1272,7 +1131,6 @@ h1 span {
   .site-header,
   .intro,
   .workspace,
-  .site-footer,
   .solution-toolbar,
   .step-navigation,
   .result-heading button,
@@ -1346,4 +1204,8 @@ h1 span {
   .primary-button {
     display: none;
   }
+}
+
+.pdf-error {
+  margin: 0 0 20px;
 }

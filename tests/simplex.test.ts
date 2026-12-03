@@ -120,6 +120,12 @@ test('textbook 3.1: symbolic M and all transitions match the guide', () => {
   assert.equal(result.pivots, 4)
   assert.deepEqual(result.steps[0].basis, [5, 3, 6])
   assert.deepEqual(
+    result.steps[0].variables.map((v) => v.name),
+    ['x1', 'x2', 'x3', 'x4', 'x5', 'x6', 'x7'],
+  )
+  assert.ok(result.canonical[0].includes('x6'))
+  assert.ok(result.canonical[2].includes('x7'))
+  assert.deepEqual(
     result.steps[0].delta.map((d) => String(d.m)),
     ['-2', '-3', '-1', '0', '-1', '0', '0'],
   )

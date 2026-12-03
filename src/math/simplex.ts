@@ -10,6 +10,9 @@ export interface Variable {
   name: string
   kind: 'original' | 'slack' | 'surplus' | 'artificial'
 }
+export const vectorName = (variable: Variable): string =>
+  `A${variable.name.slice(1)}`
+
 export interface Cost {
   constant: Q
   m: Q
@@ -163,7 +166,8 @@ export function solve(problem: Problem, maxPivots = 300): Solution {
   let artificialCount = 0
   basis.forEach((column, i) => {
     if (column !== -1) return
-    const name = `y${++artificialCount}`
+    const name = `x${variables.length + 1}`
+    artificialCount++
     basis[i] = addColumn(i, ONE, 'artificial', name)
     preparation.push(
       `Ограничение ${i + 1}: нет единичного базисного столбца. Вводим искусственную переменную ${name} с коэффициентом −M в целевой функции.`,
@@ -177,7 +181,7 @@ export function solve(problem: Problem, maxPivots = 300): Solution {
       )} = ${rhs[i]}`,
   )
   preparation.push(
-    `Начальный базис: ${basis.map((j) => variables[j].name).join(', ')}. Все переменные неотрицательны.`,
+    `Начальный базис: ${basis.map((j) => vectorName(variables[j])).join(', ')}. Все переменные неотрицательны.`,
   )
   let costs: Cost[] = variables.map((v, j) => ({
     constant:

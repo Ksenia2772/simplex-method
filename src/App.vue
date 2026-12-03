@@ -17,12 +17,15 @@ const showAll = ref(true)
 const selectedStep = ref(0)
 const tab = ref<'calculator' | 'theory'>('calculator')
 const busy = ref(false)
+const downloading = ref(false)
+const downloadError = ref('')
 const resultElement = ref<HTMLElement | null>(null)
 watch(
   problem,
   () => {
     solution.value = null
     error.value = ''
+    downloadError.value = ''
   },
   { deep: true, flush: 'sync' },
 )
@@ -104,9 +107,31 @@ const statusTitle = computed(
       limit: 'Достигнут лимит итераций',
     })[solution.value?.status ?? 'optimal'],
 )
-function printSolution() {
-  showAll.value = true
-  setTimeout(() => window.print(), 0)
+async function downloadPdf() {
+  if (!solution.value || downloading.value) return
+  // Capture the current result so editing the form during loading cannot mix tasks.
+  const currentProblem = structuredClone({
+    direction: problem.value.direction,
+    objective: [...problem.value.objective],
+    constraints: problem.value.constraints.map((row) => ({
+      coefficients: [...row.coefficients],
+      relation: row.relation,
+      rhs: row.rhs,
+    })),
+  })
+  const currentSolution = solution.value
+  const useDecimals = decimal.value
+  downloading.value = true
+  downloadError.value = ''
+  try {
+    const { downloadSolutionPdf } = await import('./pdf/download.ts')
+    await downloadSolutionPdf(currentProblem, currentSolution, useDecimals)
+  } catch {
+    downloadError.value =
+      'Не удалось сформировать PDF. Попробуйте скачать файл ещё раз.'
+  } finally {
+    downloading.value = false
+  }
 }
 </script>
 
@@ -115,8 +140,7 @@ function printSolution() {
     <div class="header-inner">
       <a class="brand" href="#" @click.prevent="tab = 'calculator'"
         ><span class="brand-symbol" aria-hidden="true">S<span>↗</span></span
-        >симплекс<span class="brand-divider"></span
-        ><span class="brand-caption">Учебная лаборатория</span></a
+        >симплекс</a
       >
       <nav aria-label="Основная навигация">
         <button
@@ -128,25 +152,11 @@ function printSolution() {
           О методе
         </button>
       </nav>
-      <span class="header-note">Линейное программирование</span>
     </div>
   </header>
 
   <main v-if="tab === 'calculator'" class="page-container">
-    <section class="intro">
-      <div>
-        <p class="eyebrow">От условия — к оптимальному плану</p>
-        <h1>Симплекс-метод.<br /><span>Каждый шаг понятен.</span></h1>
-        <p class="intro-description">
-          Задайте целевую функцию и ограничения.<br class="desktop-break" />
-          Разберём решение по таблицам, включая искусственный базис.
-        </p>
-      </div>
-      <div class="intro-note">
-        <span class="math-mark" aria-hidden="true">max <i>f</i>(x)</span>
-        <p>Точные дроби<br />Все преобразования<br />По вашему пособию</p>
-      </div>
-    </section>
+    <section class="intro"><h1>Симплекс-метод</h1></section>
 
     <div class="workspace">
       <form class="problem-card" @submit.prevent="calculate">
@@ -287,38 +297,6 @@ function printSolution() {
       </form>
 
       <aside class="sidebar">
-        <section class="guide-card">
-          <span class="small-icon" aria-hidden="true">≡</span>
-          <h2>Не только ответ.<br />Всё решение.</h2>
-          <p>От канонического вида до последней симплекс-таблицы.</p>
-          <ol class="process-list">
-            <li>
-              <span>01</span>
-              <div>
-                <strong>Подготовка</strong>
-                <p>Приведение к каноническому виду и выбор базиса.</p>
-              </div>
-            </li>
-            <li>
-              <span>02</span>
-              <div>
-                <strong>Итерации</strong>
-                <p>Оценки, ведущий элемент и пересчёт строк.</p>
-              </div>
-            </li>
-            <li>
-              <span>03</span>
-              <div>
-                <strong>Результат</strong>
-                <p>Оптимальный план или объяснение, почему его нет.</p>
-              </div>
-            </li>
-          </ol>
-          <div class="auto-basis">
-            <span aria-hidden="true">✳</span>
-            <p>Искусственный базис добавляется автоматически, если нужен.</p>
-          </div>
-        </section>
         <section class="examples-card">
           <p class="eyebrow">Попробуйте на примере</p>
           <button
@@ -349,10 +327,18 @@ function printSolution() {
           <p class="eyebrow">Решение задачи</p>
           <h2>От первого базиса до результата</h2>
         </div>
-        <button class="secondary-button" @click="printSolution">
-          Печать / PDF
+        <button
+          class="secondary-button"
+          :disabled="downloading"
+          :aria-busy="downloading"
+          @click="downloadPdf"
+        >
+          {{ downloading ? 'Формируем PDF…' : 'Скачать PDF' }}
         </button>
       </div>
+      <p v-if="downloadError" class="error-banner pdf-error" role="alert">
+        {{ downloadError }}
+      </p>
       <div
         class="answer-card"
         :class="{ 'answer-warning': solution.status !== 'optimal' }"
@@ -506,9 +492,13 @@ function printSolution() {
         зацикливание в точной арифметике.
       </p>
       <h2>Искусственный базис: М-метод</h2>
-      <div class="theory-formula">F = f − MΣ yk → max<br />Δj = Δ′j + MΔ″j</div>
+      <div class="theory-formula">
+        F = f − MΣ xk → max (k ∈ I)<br />Δj = Δ′j + MΔ″j
+      </div>
       <p>
-        Искусственные переменные yk помогают получить начальный допустимый план
+        Искусственные переменные продолжают общую нумерацию: например, после x1,
+        …, x5 вводятся x6, x7. Множество I содержит индексы только искусственных
+        переменных. Они помогают получить начальный допустимый план
         вспомогательной задачи. M — символически большое положительное число:
         сначала сравниваем Δ″, затем Δ′. В таблицах обе части показаны отдельно.
       </p>
@@ -552,10 +542,4 @@ function printSolution() {
       </button>
     </article>
   </main>
-  <footer class="site-footer">
-    <span
-      >симплекс <span class="footer-dot">/</span> Учиться, понимая каждый
-      шаг</span
-    ><span>Vue 3 + TypeScript · Учебный проект</span>
-  </footer>
 </template>

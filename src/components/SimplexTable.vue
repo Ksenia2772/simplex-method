@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Step } from '../math/simplex.ts'
-import { costText } from '../math/simplex.ts'
+import { costText, vectorName } from '../math/simplex.ts'
 import type { Q } from '../math/fraction.ts'
 defineProps<{ step: Step; decimal: boolean; index: number }>()
 const format = (q: Q, decimal: boolean) =>
@@ -59,7 +59,8 @@ const format = (q: Q, decimal: boolean) =>
             >
               {{ variable.name
               }}<span class="column-kind">{{
-                variable.kind === 'artificial' ? 'искусств.' : `A${j + 1}`
+                vectorName(variable) +
+                (variable.kind === 'artificial' ? ' · искусств.' : '')
               }}</span>
             </th>
             <th v-if="step.ratios" scope="col">θ = b / a</th>
@@ -71,7 +72,7 @@ const format = (q: Q, decimal: boolean) =>
             :key="i"
             :class="{ 'pivot-row': step.leaving === i }"
           >
-            <th scope="row">{{ step.variables[step.basis[i]].name }}</th>
+            <th scope="row">{{ vectorName(step.variables[step.basis[i]]) }}</th>
             <td>{{ costText(step.costs[step.basis[i]], decimal) }}</td>
             <td class="rhs">{{ format(step.rhs[i], decimal) }}</td>
             <td
